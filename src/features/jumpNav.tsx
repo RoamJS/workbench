@@ -480,9 +480,7 @@ const toggleQueries = () =>
     });
 const addShortcutToLeftSidebar = () =>
   getCurrentPageUid().then((uid) =>
-    window.roamAlphaAPI.data.page
-      // @ts-expect-error - addShortcut is not yet in roamjs-components types
-      .addShortcut(uid, 0)
+    window.roamAlphaAPI.data.page.addShortcut(uid, 0)
   );
 const pasteBlockWithChildrenAsReferences = () => {
   const uid = window.roamAlphaAPI.ui.getFocusedBlock()?.["block-uid"];

@@ -24,6 +24,7 @@ import {
   AddCommandOptions,
   RoamBasicNode,
   SidebarWindow,
+  SidebarWindowInput,
 } from "roamjs-components/types/native";
 import getShallowTreeByParentUid from "roamjs-components/queries/getShallowTreeByParentUid";
 import updateBlock from "roamjs-components/writes/updateBlock";
@@ -41,7 +42,10 @@ import getCommandPalette from "../utils/getCommandPalette";
 import { registerBlockOpenDefaults } from "./blockOpenDefaults";
 
 export let active = false;
-type ExtendAddCommandOptions = Omit<AddCommandOptions, "callback"> & {
+type ExtendAddCommandOptions = {
+  label: string;
+  defaultHotkey?: AddCommandOptions["default-hotkey"];
+  disableHotkey?: AddCommandOptions["disable-hotkey"];
   callback:
     | (() => void)
     | ((uids: string[]) => Promise<void>)
@@ -520,6 +524,19 @@ const promptPullChildBlocks = async (uids: string[], makeBlockRef = false) => {
   });
 };
 
+const toSidebarWindowInput = (pane: SidebarWindow): SidebarWindowInput => {
+  if (pane.type === "search-query") {
+    return { type: pane.type, "search-query-str": pane["search-query-str"] };
+  }
+  const uid =
+    "block-uid" in pane
+      ? pane["block-uid"]
+      : "mentions-uid" in pane
+      ? pane["mentions-uid"]
+      : pane["page-uid"];
+  return { type: pane.type, "block-uid": uid };
+};
+
 const swapWithSideBar = async (index = 0) => {
   const panes = window.roamAlphaAPI.ui.rightSidebar.getWindows();
   if (panes.length == 0) {
@@ -531,19 +548,13 @@ const swapWithSideBar = async (index = 0) => {
   }
   const mainPageUID =
     await window.roamAlphaAPI.ui.mainWindow.getOpenPageOrBlockUid();
-  const pane = panes[index];
-  const paneToSwap =
-    pane.type === "outline"
-      ? pane["page-uid"]
-      : pane.type === "mentions"
-      ? pane["mentions-uid"]
-      : pane["block-uid"];
-  if (paneToSwap != undefined) {
+  const pane = toSidebarWindowInput(panes[index]);
+  if (pane.type !== "search-query") {
     window.roamAlphaAPI.ui.mainWindow.openBlock({
-      block: { uid: paneToSwap },
+      block: { uid: pane["block-uid"] },
     });
     window.roamAlphaAPI.ui.rightSidebar.removeWindow({
-      window: { "block-uid": paneToSwap, type: pane.type },
+      window: pane,
     });
     window.roamAlphaAPI.ui.rightSidebar.addWindow({
       window: {
@@ -554,13 +565,6 @@ const swapWithSideBar = async (index = 0) => {
     });
   }
 };
-
-const getWindowUid = (pane: SidebarWindow) =>
-  pane["type"] === "mentions"
-    ? pane["mentions-uid"]
-    : pane["type"] == "outline"
-    ? pane["page-uid"]
-    : pane["block-uid"];
 
 const REPLACE = "{ref}";
 const pullReferences = async (uids: string[], removeTags?: boolean) => {
@@ -940,8 +944,9 @@ export const initialize = async (extensionAPI: OnloadArgs["extensionAPI"]) => {
         let outputString = "";
         let iCounter = 1;
         for (const pane of panes) {
-          let paneUID = getWindowUid(pane);
-          if (paneUID != undefined) {
+          const input = toSidebarWindowInput(pane);
+          if (input.type !== "search-query") {
+            const paneUID = input["block-uid"];
             const title = getPageTitleByPageUid(paneUID);
             if (title)
               outputString += (iCounter + ": " + title + "\n").substring(
@@ -995,7 +1000,7 @@ export const initialize = async (extensionAPI: OnloadArgs["extensionAPI"]) => {
             .getWindows()
             .map((w) =>
               window.roamAlphaAPI.ui.rightSidebar.removeWindow({
-                window: { type: w.type, "block-uid": getWindowUid(w) },
+                window: toSidebarWindowInput(w),
               })
             )
             .concat(window.roamAlphaAPI.ui.rightSidebar.close())
@@ -1098,7 +1103,7 @@ export const initialize = async (extensionAPI: OnloadArgs["extensionAPI"]) => {
             .then(() =>
               window.roamAlphaAPI.deletePage({ page: { uid: pageUID } })
             )
-        : Promise.resolve()
+        : undefined
     );
   };
   addCommand(

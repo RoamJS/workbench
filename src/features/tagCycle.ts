@@ -151,7 +151,7 @@ const watchBlock = ({
   const args = [
     "[:block/children :block/string]",
     `[:block/uid "${blockUid}"]`,
-    (before: PullBlock, after: PullBlock) =>
+    (before: PullBlock | null, after: PullBlock | null) =>
       before && after && diffChildren(before, after, options),
   ] as const;
   window.roamAlphaAPI.data.addPullWatch(...args);
@@ -168,7 +168,7 @@ const watchPage = ({
   const args = [
     "[:block/children]",
     `[:node/title "${title}"]`,
-    (before: PullBlock, after: PullBlock) => {
+    (before: PullBlock | null, after: PullBlock | null) => {
       before &&
         after &&
         diffChildren(before, after, { addedCallback, removedCallback });
