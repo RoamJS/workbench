@@ -39,6 +39,7 @@ import type { OnloadArgs } from "roamjs-components/types/native";
 import apiPost from "roamjs-components/util/apiPost";
 import getCommandPalette from "../utils/getCommandPalette";
 import { registerBlockOpenDefaults } from "./blockOpenDefaults";
+import { promptMoveToDate } from "./moveToDate";
 
 export let active = false;
 type ExtendAddCommandOptions = Omit<AddCommandOptions, "callback"> & {
@@ -627,36 +628,7 @@ export const initialize = async (extensionAPI: OnloadArgs["extensionAPI"]) => {
   addCommand(
     {
       label: "Move Block(s) - DNP (mbdnp)",
-      callback: async (uids: string[]) => {
-        const dateExpression = await prompt({
-          title: "WorkBench",
-          question: "Move this block to the top of what date?",
-          defaultAnswer: "Tomorrow",
-        });
-        if (!dateExpression) return;
-        const parsedDate = window.roamAlphaAPI.util.dateToPageTitle(
-          parseNlpDate(dateExpression)
-        );
-        if (!parsedDate) {
-          renderToast({
-            content: "Invalid date: " + dateExpression,
-            intent: "warning",
-            id: "workbench-warning",
-            timeout: 5000,
-          });
-          return;
-        }
-        const makeBlockRef = await confirm("Leave Block Reference?");
-        if (makeBlockRef) {
-          await leaveBlockReferences({ uids });
-        }
-        //move the block, and leave behind a block ref
-        const destinationPage =
-          getPageUidByPageTitle(parsedDate) ||
-          (await createPage({ title: parsedDate }));
-        const base = getChildrenLengthByParentUid(destinationPage);
-        return moveBlocks({ base, uids, parentUid: destinationPage });
-      },
+      callback: async (uids: string[]) => promptMoveToDate(uids),
     },
     extensionAPI
   );
