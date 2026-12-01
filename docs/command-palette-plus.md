@@ -28,7 +28,7 @@ It's possible to assign a unique hotkey to individual commands, should you prefe
 - Pull References - Pull a page's references into the current page as block references
   - A remove option also available that removes the original reference from the source block.
 - Jump to block - Jumps to another block in your graph. This opens the whole page but scrolls the block in view.
-- Daily Notes Page - Move a block to a Daily Notes Page using Natural Language Processing for dates
+- Daily Notes Page (mbdnp) - Move a block to the top of a Daily Notes Page and leave a block reference behind. Type a date in natural language ("dec 10", "next friday") or an offset ("+10", "+2w"); leave it empty for tomorrow. The resolved page shows as you type, and Enter moves the block.
 - Copying block reference - with and without alias
 - Sort Child Blocks
 - Set shared default to collapsed / expanded — override the shared fold default, primarily for other people's blocks in multiplayer graphs. See below.

@@ -9,6 +9,17 @@ and this project does not follow Semantic Versioning, here's what we do instead:
 - Minor version bumps are released on a regular cadence.
 - Patch version bumps are for bugfixes and hotfixes.
 
+## [Unreleased]
+
+### Changed
+
+- **Move Block(s) - DNP (mbdnp)** opens one dialog instead of two. The date box has focus, Enter moves the block, and the resolved daily note title shows as you type. An empty box means tomorrow, and `+10`, `-3`, `+2w`, `+1m` and `+1y` are offsets from today. A block reference is always left where the block was (delete it if you don't want it), and the "Leave Block Reference?" question is gone.
+
+### Fixed
+
+- **mbdnp** moves blocks to the top of the daily note, as its prompt always said, instead of the bottom.
+- **mbdnp** no longer moves blocks to today's page when it can't read the date. The dialog says so and keeps the block where it is.
+
 ## [1.12.0] - 2026-11-07
 
 ### Added
